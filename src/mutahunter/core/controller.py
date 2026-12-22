@@ -49,6 +49,7 @@ class MutationTestController:
         self.killed_mutants = 0
         self.compile_error_mutants = 0
         self.timeout_mutants = 0
+        self.unexpected_test_error_mutants = 0
 
     def run(self) -> None:
         start = time.time()
@@ -59,9 +60,12 @@ class MutationTestController:
             logger.error(f"Mutation testing failed: {str(e)}")
         try:
             # implement mutation coverage. killed / total mutants
-            mutation_coverage = self.killed_mutants / (
-                self.survived_mutants + self.killed_mutants
-            )
+            scored_mutants = self.survived_mutants + self.killed_mutants
+            if scored_mutants:
+                mutation_coverage = self.killed_mutants / scored_mutants
+            else:
+                logger.warning("No mutants were killed or survived.")
+                mutation_coverage = 0.0
             self.mutant_report.generate_report(
                 total_cost=self.router.total_cost,
                 mutation_coverage=mutation_coverage,
